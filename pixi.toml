@@ -1,0 +1,66 @@
+[project]
+name = "agent-orchestration"
+version = "0.1.0"
+description = "Multi-domain AI agent orchestration with RAG capabilities"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "osx-64", "win-64"]
+
+[dependencies]
+python = "3.13.*"
+uv = "*"
+
+# System-level dependencies for RAG components
+# (Python packages go in pyproject.toml)
+
+[tasks]
+# Development workflow
+init = "uv init"
+sync = "uv sync"
+install = "uv sync --all-extras"
+
+# Code quality
+lint = "uv run ruff check . --no-fix"
+lint-fix = "uv run ruff check . --fix"
+format = "uv run ruff format ."
+format-check = "uv run ruff format . --check"
+typing = "uv run python -m mypy src/agent_orchestration tests"
+
+# Security
+security = "uv run bandit -c pyproject.toml -r src/agent_orchestration"
+safety-check = "uv run safety check"
+
+# Testing
+test = "uv run python -m pytest"
+test-verbose = "uv run python -m pytest -vv"
+test-cov = "uv run python -m pytest --cov=src/agent_orchestration --cov-report=html --cov-report=term"
+test-watch = "uv run ptw -- --testmon"
+
+# Combined checks (runs all quality gates)
+check-all = { depends-on = ["format-check", "lint", "typing", "security", "safety-check", "test"] }
+
+# Docker operations (using Docker Bake)
+docker-build = "docker buildx bake"
+docker-build-dev = "docker buildx bake --set '*.platform=linux/arm64' dev"
+docker-check = "docker buildx bake --check"
+docker-lint = "docker buildx bake --set '*.target=hadolint'"
+
+# Documentation
+docs-build = "uv run mkdocs build"
+docs-serve = "uv run mkdocs serve"
+
+# Clean
+clean = "rm -rf .pytest_cache .mypy_cache .ruff_cache htmlcov .coverage dist build *.egg-info"
+clean-all = { depends-on = ["clean"], cmd = "rm -rf .pixi .venv" }
+
+[feature.dev.dependencies]
+# Development tools (pixi manages these)
+
+[feature.docs.dependencies]
+# Documentation tools (pixi manages these)
+
+[feature.test.dependencies]
+# Testing tools (pixi manages these)
+
+[environments]
+default = { features = ["dev", "docs", "test"], solve-group = "default" }
+prod = { features = [], solve-group = "prod" }

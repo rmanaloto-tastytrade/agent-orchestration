@@ -1,0 +1,40 @@
+services:
+  mcp-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp-http
+    image: agent-orchestration-mcp-http:latest
+    container_name: agent-orchestration-mcp
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONPATH=/app/src
+      - HOST=0.0.0.0
+      - PORT=8000
+      # Optional: Add your Anthropic API key for Claude integration
+      # - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/sse', timeout=2).getcode()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    # Optional: Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    # Optional: Custom documentation volume
+    # volumes:
+    #   - ./docs:/app/docs:ro
+    networks:
+      - mcp-network
+
+networks:
+  mcp-network:
+    driver: bridge

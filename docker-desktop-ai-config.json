@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "mcpServers": {
+    "agent-orchestration": {
+      "type": "http",
+      "url": "http://localhost:8000",
+      "endpoints": {
+        "sse": "/sse",
+        "messages": "/messages"
+      },
+      "name": "Docker Expertise Agent",
+      "description": "Expert knowledge about Docker, BuildKit, DevContainers, and container optimization",
+      "version": "1.0.0",
+      "capabilities": {
+        "tools": true,
+        "resources": true
+      },
+      "health": {
+        "endpoint": "/sse",
+        "interval": 60,
+        "timeout": 10,
+        "retries": 3
+      },
+      "metadata": {
+        "domains": ["docker", "buildkit", "devcontainer"],
+        "agent_types": ["default", "buildkit", "bake", "devcontainer"],
+        "tools": ["query_agent", "list_domains", "route_query"]
+      }
+    }
+  },
+  "ui": {
+    "showInAssistant": true,
+    "priority": 10
+  }
+}

@@ -1,0 +1,39 @@
+version: 3
+name: tastytrade-internal
+displayName: TastyTrade Internal MCP Catalog
+registry:
+  agent-orchestration:
+    description: "Expert knowledge about Docker, BuildKit, DevContainers, and container optimization. Provides domain-specific answers with confidence scores and source attribution."
+    title: "Docker Expertise Agent"
+    type: server
+    dateAdded: "2025-12-07T00:00:00Z"
+    image: agent-orchestration-mcp-http:latest
+    ref: "v1.0.0"
+    tools:
+      - name: query_agent
+        description: "Query domain-specific agents for expert answers with automatic routing"
+      - name: list_domains
+        description: "List all available domains and their capabilities"
+      - name: route_query
+        description: "Determine which domain should handle a query"
+    prompts: 0
+    resources:
+      - uri: "agent-orchestration://domains"
+        name: "Available Domains"
+        description: "List of registered domains"
+    metadata:
+      category: devops
+      tags:
+        - docker
+        - buildkit
+        - devcontainer
+        - optimization
+      domains:
+        - docker
+        - buildkit
+        - devcontainer
+      agent_types:
+        - default
+        - buildkit
+        - bake
+        - devcontainer

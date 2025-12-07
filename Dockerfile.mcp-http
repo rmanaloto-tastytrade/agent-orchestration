@@ -1,0 +1,28 @@
+# Dockerfile for Agent Orchestration HTTP MCP Server
+FROM python:3.13-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install MCP package and HTTP dependencies
+RUN pip install --no-cache-dir mcp uvicorn
+
+# Copy only what's needed for MCP server
+COPY src/agent_orchestration/__init__.py src/agent_orchestration/
+COPY src/agent_orchestration/mcp_server_http.py src/agent_orchestration/
+COPY src/agent_orchestration/core/ src/agent_orchestration/core/
+COPY src/agent_orchestration/domains/ src/agent_orchestration/domains/
+COPY docs/ docs/
+
+# Set Python path
+ENV PYTHONPATH=/app/src
+
+# Expose HTTP port
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/sse').read()"
+
+# Run the HTTP MCP server
+CMD ["python", "-m", "agent_orchestration.mcp_server_http"]

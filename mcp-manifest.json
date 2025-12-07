@@ -1,0 +1,137 @@
+{
+  "name": "agent-orchestration",
+  "version": "1.0.0",
+  "description": "Multi-domain AI agent orchestration with RAG for Docker, BuildKit, DevContainers, and more",
+  "author": "Ray Manaloto <ray.manaloto@tastytrade.com>",
+  "license": "MIT",
+  "homepage": "https://github.com/rmanaloto-tastytrade/agent-orchestration",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rmanaloto-tastytrade/agent-orchestration"
+  },
+  "mcp": {
+    "version": "1.0",
+    "server": {
+      "stdio": {
+        "command": "docker",
+        "args": [
+          "run",
+          "--rm",
+          "-i",
+          "agent-orchestration-mcp:latest"
+        ]
+      },
+      "http": {
+        "url": "http://localhost:8000",
+        "endpoints": {
+          "sse": "/sse",
+          "messages": "/messages"
+        },
+        "docker": {
+          "image": "agent-orchestration-mcp-http:latest",
+          "ports": ["8000:8000"],
+          "environment": {
+            "HOST": "0.0.0.0",
+            "PORT": "8000"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "tools": [
+        {
+          "name": "query_agent",
+          "description": "Query domain-specific agents for expert answers with automatic routing",
+          "parameters": {
+            "question": "string (required)",
+            "domain": "string (optional): docker",
+            "agent_type": "string (optional): default|buildkit|bake|devcontainer"
+          },
+          "returns": "JSON with answer, domain, sources, confidence, and metadata"
+        },
+        {
+          "name": "list_domains",
+          "description": "List all available domains and their capabilities",
+          "parameters": {},
+          "returns": "JSON with total domains count and domain details"
+        },
+        {
+          "name": "route_query",
+          "description": "Determine which domain should handle a query",
+          "parameters": {
+            "question": "string (required)"
+          },
+          "returns": "JSON with routing decision and available domains"
+        }
+      ],
+      "resources": [
+        {
+          "uri": "agent-orchestration://domains",
+          "name": "Available Domains",
+          "description": "List of registered domains",
+          "mimeType": "application/json"
+        }
+      ]
+    },
+    "domains": [
+      {
+        "name": "docker",
+        "displayName": "Docker & Container Orchestration",
+        "description": "Expert knowledge about Docker, BuildKit, Docker Bake, DevContainers, and multi-stage optimization",
+        "keywords": [
+          "docker",
+          "buildkit",
+          "devcontainer",
+          "build",
+          "cache",
+          "optimization",
+          "dockerfile",
+          "bake",
+          "buildx",
+          "multi-stage",
+          "container"
+        ],
+        "agents": [
+          "default",
+          "buildkit",
+          "bake",
+          "devcontainer"
+        ]
+      }
+    ]
+  },
+  "docker": {
+    "images": {
+      "stdio": {
+        "name": "agent-orchestration-mcp",
+        "tag": "latest",
+        "dockerfile": "Dockerfile.mcp",
+        "size": "~150MB",
+        "startup": "~1-2s"
+      },
+      "http": {
+        "name": "agent-orchestration-mcp-http",
+        "tag": "latest",
+        "dockerfile": "Dockerfile.mcp-http",
+        "size": "~150MB",
+        "startup": "~2-3s",
+        "port": 8000
+      }
+    },
+    "compose": {
+      "file": "docker-compose.mcp.yml",
+      "service": "mcp-server"
+    }
+  },
+  "keywords": [
+    "mcp",
+    "agent",
+    "rag",
+    "docker",
+    "buildkit",
+    "devcontainer",
+    "ai",
+    "orchestration",
+    "multi-domain"
+  ]
+}

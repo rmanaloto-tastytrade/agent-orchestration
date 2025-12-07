@@ -1,0 +1,21 @@
+# Dockerfile for Agent Orchestration MCP Server (Minimal Build)
+FROM python:3.13-slim
+
+# Set working directory
+WORKDIR /app
+
+# Install MCP package first
+RUN pip install --no-cache-dir mcp
+
+# Copy only what's needed for MCP server
+COPY src/agent_orchestration/__init__.py src/agent_orchestration/
+COPY src/agent_orchestration/mcp_server.py src/agent_orchestration/
+COPY src/agent_orchestration/core/ src/agent_orchestration/core/
+COPY src/agent_orchestration/domains/ src/agent_orchestration/domains/
+COPY docs/ docs/
+
+# Set Python path
+ENV PYTHONPATH=/app/src
+
+# Expose the MCP server
+CMD ["python", "-m", "agent_orchestration.mcp_server"]
